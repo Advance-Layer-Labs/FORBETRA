@@ -54,3 +54,42 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_placeholder' }}
+
+  e2e:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Test-mode Clerk keys and a non-production database. The job skips
+      # (and says so) until these repo secrets exist. See e2e/README.md.
+      E2E_READY: ${{ secrets.E2E_CLERK_SECRET_KEY != '' && secrets.E2E_DATABASE_URL != '' && secrets.E2E_CLERK_PUBLISHABLE_KEY != '' }}
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      CLERK_SECRET_KEY: ${{ secrets.E2E_CLERK_SECRET_KEY }}
+      PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.E2E_CLERK_PUBLISHABLE_KEY }}
+      EMAIL_MODE: mock
+      SMS_MODE: mock
+    steps:
+      - name: Skip notice
+        if: env.E2E_READY != 'true'
+        run: echo "::warning title=Browser tests skipped::Add E2E_DATABASE_URL, E2E_CLERK_SECRET_KEY and E2E_CLERK_PUBLISHABLE_KEY repo secrets to run them."
+      - uses: actions/checkout@v4
+        if: env.E2E_READY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.E2E_READY == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: env.E2E_READY == 'true'
+      - run: npx playwright install --with-deps chromium
+        if: env.E2E_READY == 'true'
+      - run: npm run test:e2e
+        if: env.E2E_READY == 'true'
+      - uses: actions/upload-artifact@v4
+        if: env.E2E_READY == 'true' && failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
