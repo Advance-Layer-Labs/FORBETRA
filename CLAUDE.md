@@ -84,7 +84,12 @@ npx prisma studio        # Visual DB browser
 npm run seed:comprehensive   # Full seed data
 npm run seed:test-data       # Minimal test data
 npm run seed:clean           # Remove seed data
+npm test                     # Vitest unit tests
+npm run test:e2e             # Playwright browser tests (see e2e/README.md)
+npm run qa:signin / qa:walk  # Ad-hoc signed-in browser walk with screenshots
 ```
+
+**QA rule:** any user-facing change gets a real browser check (`npm run test:e2e` plus a `qa:walk` of the changed screens), not just a code read.
 
 ## Cron Jobs (Vercel)
 

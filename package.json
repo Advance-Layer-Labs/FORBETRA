@@ -20,11 +20,15 @@
 		"seed:clean": "npx tsx scripts/clean-seed-data.ts",
 		"insights:backfill": "npx tsx scripts/backfill-insights.ts",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"test:e2e": "playwright test",
+		"qa:signin": "npx tsx scripts/qa-clerk-signin.ts",
+		"qa:walk": "node scripts/qa-live-walk.mjs"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.4.0",
 		"@eslint/js": "^9.38.0",
+		"@playwright/test": "^1.58.2",
 		"@sveltejs/adapter-vercel": "^6.0.0",
 		"@sveltejs/kit": "^2.47.1",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",

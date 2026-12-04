@@ -27,3 +27,9 @@ vite.config.ts.timestamp-*
 # Legacy files
 _old/
 _session.md
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+screenshots/_live/
