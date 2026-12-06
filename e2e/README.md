@@ -20,9 +20,9 @@ npm run test:e2e                  # starts its own dev server on :5174
 
 ## CI
 
-The `Browser tests (Playwright)` job in `.github/workflows/ci.yml` runs on every PR once these repo secrets exist:
-`E2E_DATABASE_URL`, `E2E_CLERK_SECRET_KEY`, `E2E_CLERK_PUBLISHABLE_KEY`. Until then it passes with a "skipped" warning.
-On failure it uploads screenshots, video and a trace as the `playwright-report` artifact.
+The `Browser tests (Playwright)` job in `.github/workflows/ci.yml` runs on every PR. Each run starts its own empty Postgres, applies the migrations (`prisma migrate deploy`), runs the suite, and throws the database away. No shared or real data is involved.
+
+It needs two repo secrets, the Clerk **development-instance** keys: `E2E_CLERK_SECRET_KEY` (`sk_test_…`) and `E2E_CLERK_PUBLISHABLE_KEY` (`pk_test_…`). Without them it passes with a "skipped" warning. On failure it uploads screenshots, video and a trace as the `playwright-report` artifact.
 
 ## Ad-hoc walks
 

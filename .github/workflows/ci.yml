@@ -57,13 +57,29 @@ jobs:
 
   e2e:
     name: Browser tests (Playwright)
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.58 has no Chromium build for ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # A throwaway Postgres for each run: migrated from scratch, deleted after.
+    # No real data is touched and unmerged migrations never reach a shared DB.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: forbetra
+          POSTGRES_PASSWORD: forbetra
+          POSTGRES_DB: forbetra_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U forbetra"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Test-mode Clerk keys and a non-production database. The job skips
-      # (and says so) until these repo secrets exist. See e2e/README.md.
-      E2E_READY: ${{ secrets.E2E_CLERK_SECRET_KEY != '' && secrets.E2E_DATABASE_URL != '' && secrets.E2E_CLERK_PUBLISHABLE_KEY != '' }}
-      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+      # Clerk development-instance keys (sk_test_/pk_test_). The tests refuse live keys.
+      E2E_READY: ${{ secrets.E2E_CLERK_SECRET_KEY != '' && secrets.E2E_CLERK_PUBLISHABLE_KEY != '' }}
+      DATABASE_URL: postgresql://forbetra:forbetra@localhost:5432/forbetra_e2e
       CLERK_SECRET_KEY: ${{ secrets.E2E_CLERK_SECRET_KEY }}
       PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.E2E_CLERK_PUBLISHABLE_KEY }}
       EMAIL_MODE: mock
@@ -71,7 +87,7 @@ jobs:
     steps:
       - name: Skip notice
         if: env.E2E_READY != 'true'
-        run: echo "::warning title=Browser tests skipped::Add E2E_DATABASE_URL, E2E_CLERK_SECRET_KEY and E2E_CLERK_PUBLISHABLE_KEY repo secrets to run them."
+        run: echo "::warning title=Browser tests skipped::Add E2E_CLERK_SECRET_KEY and E2E_CLERK_PUBLISHABLE_KEY repo secrets to run them."
       - uses: actions/checkout@v4
         if: env.E2E_READY == 'true'
       - uses: actions/setup-node@v4
@@ -81,6 +97,9 @@ jobs:
           cache: npm
       - run: npm ci
         if: env.E2E_READY == 'true'
+      - name: Create schema
+        if: env.E2E_READY == 'true'
+        run: npx prisma migrate deploy
       - run: npx playwright install --with-deps chromium
         if: env.E2E_READY == 'true'
       - run: npm run test:e2e
