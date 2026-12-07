@@ -239,7 +239,7 @@ export const actions: Actions = {
 				});
 			});
 
-			const inviteUrl = new URL(`/coach/invite/${tokenRaw}`, event.url.origin).toString();
+			const inviteUrl = new URL(`/invite/${tokenRaw}`, event.url.origin).toString();
 
 			// Send invitation email
 			let emailFailed = false;
