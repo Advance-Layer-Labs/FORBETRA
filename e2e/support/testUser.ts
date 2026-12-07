@@ -28,9 +28,14 @@ export type TestUser = { email: string; clerkUserId: string };
 
 const clerk = () => createClerkClient({ secretKey });
 
-export async function createTestUser(label: string): Promise<TestUser> {
+/** A unique e2e address. Pass it to createTestUser to sign up as someone you already invited. */
+export function testEmail(label: string): string {
 	const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
-	const email = `e2e-${label}-${runId}@example.com`;
+	return `e2e-${label}-${runId}@example.com`;
+}
+
+export async function createTestUser(label: string, email = testEmail(label)): Promise<TestUser> {
+	const runId = email.split('@')[0].split('-').pop() ?? randomBytes(4).toString('hex');
 	const user = await clerk().users.createUser({
 		emailAddress: [email],
 		username: `e2e${label}${runId}`.replace(/[^a-z0-9]/gi, '').slice(0, 30),

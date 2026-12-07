@@ -113,7 +113,9 @@
 	});
 
 	// Leave onboarding once the invite email went out. If it failed, stay so the link can be copied.
-	let seenForm = $state<ActionData | null>(null);
+	// Plain variable on purpose: $state would proxy `form`, so `form === seenForm` never
+	// matches and the effect re-runs forever (effect_update_depth_exceeded).
+	let seenForm: ActionData | null = null;
 	$effect(() => {
 		if (!form || form === seenForm) return;
 		seenForm = form;
