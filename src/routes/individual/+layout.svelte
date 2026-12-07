@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
-	import { Home, TrendingUp, Users, Settings } from 'lucide-svelte';
+	import { Home, TrendingUp, Users, Settings, Sparkles, BarChart2, Clock } from 'lucide-svelte';
 
 	afterNavigate(() => {
 		const main = document.getElementById('main-content');
@@ -14,19 +14,56 @@
 
 	const { children }: { children: Snippet } = $props();
 
-	const navItems = [
+	// Desktop sidebar shows all destinations
+	const desktopNavItems = [
 		{ href: '/individual/today', label: 'Home', icon: Home },
 		{ href: '/individual/progress', label: 'Progress', icon: TrendingUp },
+		{ href: '/individual/scorecard', label: 'Scorecard', icon: BarChart2 },
+		{ href: '/individual/history', label: 'History', icon: Clock },
+		{ href: '/individual/insights', label: 'Insights', icon: Sparkles },
 		{ href: '/individual/feedback', label: 'Feedback', icon: Users }
 	];
 
-	const isActive = (href: string) => {
+	// Mobile bottom bar: Home, Progress (covers scorecard/history), Insights, Feedback, Settings
+	const mobileNavItems = [
+		{ href: '/individual/today', label: 'Home', icon: Home },
+		{ href: '/individual/progress', label: 'Progress', icon: TrendingUp },
+		{ href: '/individual/insights', label: 'Insights', icon: Sparkles },
+		{ href: '/individual/feedback', label: 'Feedback', icon: Users }
+	];
+
+	// Sub-tabs shown on mobile when in the Progress group
+	const progressSubTabs = [
+		{ href: '/individual/progress', label: 'Progress' },
+		{ href: '/individual/scorecard', label: 'Scorecard' },
+		{ href: '/individual/history', label: 'History' }
+	];
+
+	const progressPaths = ['/individual/progress', '/individual/scorecard', '/individual/history'];
+
+	const isDesktopActive = (href: string) => {
 		const pathname = $page.url.pathname;
 		if (href === '/individual/today') {
 			return pathname === '/individual/today' || pathname === '/individual/checkin';
 		}
 		return pathname === href || pathname.startsWith(href + '/');
 	};
+
+	const isMobileActive = (href: string) => {
+		const pathname = $page.url.pathname;
+		if (href === '/individual/today') {
+			return pathname === '/individual/today' || pathname === '/individual/checkin';
+		}
+		// Progress tab covers scorecard and history on mobile
+		if (href === '/individual/progress') {
+			return progressPaths.some((p) => pathname === p || pathname.startsWith(p + '/'));
+		}
+		return pathname === href || pathname.startsWith(href + '/');
+	};
+
+	const showProgressSubTabs = $derived(
+		progressPaths.some((p) => $page.url.pathname === p || $page.url.pathname.startsWith(p + '/'))
+	);
 </script>
 
 <a
@@ -40,14 +77,14 @@
 		<div class="sticky top-0 flex h-screen flex-col items-center gap-1 px-1 py-4">
 			<nav class="flex w-full flex-col items-center gap-1" aria-label="Navigation">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
-				{#each navItems as item (item.href)}
+				{#each desktopNavItems as item (item.href)}
 					<a
 						href={item.href}
 						class="flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-2 text-[10px] font-semibold transition-colors
-							{isActive(item.href)
+							{isDesktopActive(item.href)
 							? 'bg-accent-muted text-accent'
 							: 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'}"
-						aria-current={isActive(item.href) ? 'page' : undefined}
+						aria-current={isDesktopActive(item.href) ? 'page' : undefined}
 						aria-label={item.label}
 					>
 						<item.icon class="h-4 w-4 shrink-0" />
@@ -58,9 +95,11 @@
 			</nav>
 			<!-- eslint-disable svelte/no-navigation-without-resolve -->
 			<a
-				href="/settings"
-				class="mt-auto flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-2 text-[10px] font-semibold text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
+				href="/individual/settings"
+				class="mt-auto flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-2 text-[10px] font-semibold text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary
+					{$page.url.pathname === '/individual/settings' ? 'bg-accent-muted !text-accent' : ''}"
 				aria-label="Settings"
+				aria-current={$page.url.pathname === '/individual/settings' ? 'page' : undefined}
 			>
 				<Settings class="h-4 w-4" />
 				<span>Settings</span>
@@ -71,6 +110,29 @@
 
 	<!-- Main Content -->
 	<div class="flex flex-1 flex-col overflow-x-hidden">
+		<!-- Mobile Progress sub-tabs (Progress / Scorecard / History) -->
+		{#if showProgressSubTabs}
+			<nav
+				class="sticky top-0 z-30 flex items-center gap-1 border-b border-border-default bg-surface-raised px-4 pt-2 lg:hidden"
+				aria-label="Progress section"
+			>
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
+				{#each progressSubTabs as tab (tab.href)}
+					<a
+						href={tab.href}
+						class="relative px-3 pb-2 text-sm font-semibold transition-colors
+							{$page.url.pathname === tab.href || $page.url.pathname.startsWith(tab.href + '/')
+							? "text-accent after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:rounded-t after:bg-accent after:content-['']"
+							: 'text-text-muted hover:text-text-primary'}"
+						aria-current={$page.url.pathname === tab.href ? 'page' : undefined}
+					>
+						{tab.label}
+					</a>
+				{/each}
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			</nav>
+		{/if}
+
 		<div id="main-content" class="flex-1 pb-20 lg:pb-0">
 			{@render children()}
 		</div>
@@ -82,12 +144,12 @@
 			aria-label="Navigation"
 		>
 			<!-- eslint-disable svelte/no-navigation-without-resolve -->
-			{#each navItems as item (item.href)}
+			{#each mobileNavItems as item (item.href)}
 				<a
 					href={item.href}
 					class="flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition-colors
-						{isActive(item.href) ? 'text-accent' : 'text-text-muted'}"
-					aria-current={isActive(item.href) ? 'page' : undefined}
+						{isMobileActive(item.href) ? 'text-accent' : 'text-text-muted'}"
+					aria-current={isMobileActive(item.href) ? 'page' : undefined}
 				>
 					<item.icon class="h-5 w-5" />
 					<span>{item.label}</span>
