@@ -158,7 +158,18 @@ const impersonateHandle: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+// Invite emails sent before the move link to /coach/invite/<token>. Redirect here,
+// before the coach layout's role guard can bounce signed-out invitees to /sign-in.
+const legacyInviteRedirect: Handle = async ({ event, resolve }) => {
+	const match = event.url.pathname.match(/^\/coach\/invite\/([^/]+)\/?$/);
+	if (match) {
+		return new Response(null, { status: 302, headers: { location: `/invite/${match[1]}` } });
+	}
+	return resolve(event);
+};
+
 export const handle = sequence(
+	legacyInviteRedirect,
 	csrfHandle,
 	clerkHandle,
 	async ({ event, resolve }) => {
