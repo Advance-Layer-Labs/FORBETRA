@@ -316,6 +316,40 @@
 									Generate Feedback Link
 								</button>
 							{/if}
+
+							<!-- Opt-out indicator -->
+							{#if reviewer.optedOut}
+								<p class="mt-3 text-xs text-text-muted">
+									{reviewer.name} stopped receiving requests
+								</p>
+							{/if}
+
+							<!-- Remove reviewer -->
+							<form
+								method="post"
+								action="?/removeReviewer"
+								use:enhance={() => {
+									return ({ update }) => update();
+								}}
+								class="mt-3"
+							>
+								<input type="hidden" name="reviewerId" value={reviewer.id} />
+								<button
+									type="submit"
+									onclick={(e) => {
+										if (
+											!window.confirm(
+												`Remove ${reviewer.name}? Past feedback is kept, but they will no longer receive requests.`
+											)
+										) {
+											e.preventDefault();
+										}
+									}}
+									class="text-xs text-text-muted underline-offset-2 hover:text-error hover:underline"
+								>
+									Remove reviewer
+								</button>
+							</form>
 						</div>
 					{/each}
 				</div>

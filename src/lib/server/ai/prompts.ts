@@ -62,7 +62,6 @@ export type WeeklySynthesisContext = {
 	}>;
 	last3Weeks: WeekScore[];
 	reviewerFeedback: ReviewerWeekScore[];
-	coachNotes: string[];
 };
 
 export type CoachPrepContext = {
@@ -144,11 +143,6 @@ export function buildWeeklySynthesisPrompt(context: WeeklySynthesisContext): str
 					.join('\n')
 			: '  No reviewer feedback this week.';
 
-	const coachNoteLines =
-		context.coachNotes.length > 0
-			? context.coachNotes.map((n) => `  - "${n}"`).join('\n')
-			: '  No coach notes this week.';
-
 	const identityLine = context.identityAnchor
 		? `**Identity Anchor**: "${context.identityAnchor}"`
 		: '**Identity Anchor**: Not yet set';
@@ -168,9 +162,6 @@ ${trendLines || '  No prior data.'}
 
 **Reviewer Feedback**:
 ${reviewerLines}
-
-**Coach Notes**:
-${coachNoteLines}
 
 ---
 
@@ -209,7 +200,6 @@ export type CycleReportContext = {
 	trajectoryScore: number | null;
 	completionRate: number | null;
 	alignmentRatio: number | null;
-	coachNotes: string[];
 };
 
 export function buildCycleReportPrompt(context: CycleReportContext): string {
@@ -248,11 +238,6 @@ export function buildCycleReportPrompt(context: CycleReportContext): string {
 					.join('\n')
 			: '  No perception gap data available.';
 
-	const coachNoteLines =
-		context.coachNotes.length > 0
-			? context.coachNotes.map((n) => `  - "${n}"`).join('\n')
-			: '  No coach notes.';
-
 	const identityLine = context.identityAnchor
 		? `**Identity Anchor**: "${context.identityAnchor}"`
 		: '**Identity Anchor**: Not set';
@@ -278,9 +263,6 @@ ${reviewerLines}
 
 **Perception Gaps (Self - Reviewer)**:
 ${gapLines}
-
-**Coach Notes**:
-${coachNoteLines}
 
 ---
 

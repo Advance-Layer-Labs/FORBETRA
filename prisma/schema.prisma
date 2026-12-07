@@ -41,6 +41,7 @@ enum TokenType {
   FEEDBACK_INVITE
   RESET_PASSWORD
   COACH_INVITE
+  REVIEWER_OPT_OUT
 }
 
 enum InsightType {
@@ -206,6 +207,8 @@ model Reviewer {
   relationship  String?
   cadence       ReviewerCadence      @default(WEEKLY)
   attribution   ReviewerAttribution  @default(REVIEWER)
+  optedOutAt    DateTime?
+  removedAt     DateTime?
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
 

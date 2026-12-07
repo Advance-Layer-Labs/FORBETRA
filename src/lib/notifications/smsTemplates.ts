@@ -47,7 +47,7 @@ export const smsTemplates = {
 
 	reminderReviewerFeedback: (data: { individualName?: string; feedbackLink: string }) => {
 		const name = data.individualName || 'your participant';
-		return `Forbetra reminder: ${name} is waiting for your feedback. Any earlier link still works. Takes <60 sec: ${data.feedbackLink}\n\nReply STOP to opt out`;
+		return `Forbetra reminder: ${name} is waiting for your feedback. This link replaces the earlier one. Takes <60 sec: ${data.feedbackLink}\n\nReply STOP to opt out`;
 	},
 
 	reviewerImpactSummary: (data: {

@@ -2,7 +2,8 @@ type JobModule = Record<string, unknown>;
 type JobFn = () => Promise<unknown>;
 
 // Job files are being renamed during migration; look the job up by export name instead of path.
-const jobModules = import.meta.glob<JobModule>('/src/jobs/*.ts');
+// Test files must be excluded: importing one outside Vitest throws on its vi.mock calls.
+const jobModules = import.meta.glob<JobModule>(['/src/jobs/*.ts', '!/src/jobs/*.test.ts']);
 
 export function resolveJob(...exportNames: string[]): JobFn {
 	return async () => {

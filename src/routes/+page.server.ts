@@ -16,6 +16,26 @@ export const load: PageServerLoad = async (event) => {
 			});
 
 			if (goalCount === 0) {
+				// Before showing the role chooser, check for a pending coach invite.
+				// An invited client must never see Individual/Coach selection — they go
+				// straight to individual onboarding (the auto-link in hooks.server.ts
+				// will have already created the CoachClient relationship).
+				const pendingInvite = await prisma.coachInvite.findFirst({
+					where: {
+						email: dbUser.email.toLowerCase(),
+						cancelledAt: null,
+						expiresAt: { gt: new Date() }
+					},
+					select: {
+						coach: { select: { name: true } }
+					}
+				});
+
+				if (pendingInvite) {
+					// They have a live coach invite — route straight to onboarding
+					throw redirect(303, '/onboarding');
+				}
+
 				return {
 					showRoleSelection: true,
 					userId: session.userId,

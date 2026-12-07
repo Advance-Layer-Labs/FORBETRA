@@ -263,24 +263,10 @@ async function buildMicroMoment(input: {
 
 	const coachClient = await prisma.coachClient.findFirst({
 		where: { individualId: input.userId, archivedAt: null },
-		select: { coach: { select: { name: true, id: true } } }
+		select: { coach: { select: { name: true } } }
 	});
 	if (!coachClient?.coach) return null;
-	const recentNote = await prisma.coachNote.findFirst({
-		where: { individualId: input.userId, coachId: coachClient.coach.id },
-		orderBy: { createdAt: 'desc' },
-		select: { content: true }
-	});
 	const coachFirst = coachClient.coach.name?.split(' ')[0] ?? 'Your coach';
-	if (recentNote?.content) {
-		const excerpt =
-			recentNote.content.length > 100 ? recentNote.content.slice(0, 100) + '…' : recentNote.content;
-		return {
-			type: 'coach_connection',
-			title: 'Coach Connection',
-			message: `${coachFirst} last noted: "${excerpt}". Your check-in data helps them prepare for your next session.`
-		};
-	}
 	return {
 		type: 'coach_connection',
 		title: 'Coach Connection',

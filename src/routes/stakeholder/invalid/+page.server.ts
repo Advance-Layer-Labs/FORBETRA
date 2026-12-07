@@ -42,7 +42,7 @@ export const actions: Actions = {
 		// them. (Real-world: rare, but Marc/Alice/Bob might all list the same
 		// reviewer.)
 		const reviewers = await prisma.reviewer.findMany({
-			where: { email },
+			where: { email, removedAt: null },
 			include: {
 				individual: { select: { name: true, email: true, phone: true, deliveryMethod: true } }
 			},

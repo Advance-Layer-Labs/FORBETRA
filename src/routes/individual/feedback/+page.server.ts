@@ -9,6 +9,8 @@ import { trySendSms } from '$lib/notifications/sms';
 import { smsTemplates } from '$lib/notifications/smsTemplates';
 import { createFeedbackToken, reissueFeedbackToken } from '$lib/server/feedbackToken';
 import type { Actions, PageServerLoad } from './$types';
+import { buildOptOutLink } from '$lib/server/reviewerOptOut';
+import { upsertReviewer } from '$lib/server/domain';
 
 export const load: PageServerLoad = async (event) => {
 	const { goal, journey, currentWeek, checkIns } = await event.parent();
@@ -17,7 +19,7 @@ export const load: PageServerLoad = async (event) => {
 
 	// Reviewers with feedback + tokens
 	const reviewersWithFeedbacks = await prisma.reviewer.findMany({
-		where: { goalId: goal.id },
+		where: { goalId: goal.id, removedAt: null },
 		orderBy: { createdAt: 'asc' },
 		include: {
 			feedback: {
@@ -156,6 +158,7 @@ export const load: PageServerLoad = async (event) => {
 			phone: sh.phone,
 			lastFeedbackDate: latestFeedback?.submittedAt?.toISOString() ?? null,
 			hasPendingInvite: !!pendingToken,
+			optedOut: !!sh.optedOutAt,
 			stkEffort,
 			stkPerf,
 			effortGap,
@@ -219,22 +222,34 @@ export const actions: Actions = {
 			});
 		}
 
+		const existing = await prisma.reviewer.findUnique({
+			where: { individualId_email: { individualId: dbUser.id, email } },
+			select: { removedAt: true }
+		});
+		if (existing && !existing.removedAt) {
+			return fail(400, {
+				action: 'reviewer',
+				error: 'You already have a reviewer with that email.',
+				values
+			});
+		}
+
 		try {
-			const reviewer = await prisma.reviewer.create({
-				data: {
-					individualId: dbUser.id,
-					goalId: goal.id,
-					name,
-					email,
-					phone: phone.length > 0 ? normalizePhone(phone) : null
-				}
+			// upsertReviewer restores a previously removed reviewer with this email.
+			const reviewer = await upsertReviewer({
+				individualId: dbUser.id,
+				goalId: goal.id,
+				name,
+				email,
+				phone: phone.length > 0 ? normalizePhone(phone) : null
 			});
 
 			try {
 				const template = emailTemplates.welcomeReviewer({
 					individualName: dbUser.name || undefined,
 					reviewerName: name || undefined,
-					appUrl: event.url.origin
+					appUrl: event.url.origin,
+					optOutLink: await buildOptOutLink(reviewer.id, event.url.origin)
 				});
 				await sendEmail({ to: email, ...template });
 			} catch (error) {

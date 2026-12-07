@@ -111,7 +111,7 @@ export async function resendCoachInvite(input: {
 		});
 	});
 
-	const inviteUrl = new URL(`/coach/invite/${tokenRaw}`, input.origin).toString();
+	const inviteUrl = new URL(`/invite/${tokenRaw}`, input.origin).toString();
 
 	let emailFailed = false;
 	try {
@@ -280,7 +280,7 @@ export async function issueCoachInvite(input: {
 			return createdInvite;
 		});
 
-		const inviteUrl = new URL(`/coach/invite/${tokenRaw}`, input.origin).toString();
+		const inviteUrl = new URL(`/invite/${tokenRaw}`, input.origin).toString();
 		let emailFailed = false;
 		try {
 			const template = emailTemplates.coachInvitation({

@@ -48,10 +48,28 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const deliveryMethod = keyword === 'stop' ? 'email' : 'both';
 	if (phone) {
+		// Update User delivery preference (registered platform users)
 		await prisma.user.updateMany({
 			where: { OR: [{ phone }, { phone: from }] },
 			data: { deliveryMethod }
 		});
+
+		// Update Reviewer opt-out (third-party reviewers who are not platform users)
+		if (keyword === 'stop') {
+			await prisma.reviewer.updateMany({
+				where: {
+					OR: [{ phone }, { phone: from }],
+					optedOutAt: null
+				},
+				data: { optedOutAt: new Date() }
+			});
+		} else {
+			// START clears the opt-out for reviewers too
+			await prisma.reviewer.updateMany({
+				where: { OR: [{ phone }, { phone: from }] },
+				data: { optedOutAt: null }
+			});
+		}
 	}
 
 	const message =

@@ -8,6 +8,7 @@ import { FEEDBACK_TOKEN_EXPIRY_DAYS } from '$lib/server/coachUtils';
 import { hashToken } from '$lib/server/tokenHash';
 import { currentWeekNumber, isReviewerDue } from '$lib/server/domain/week';
 import { getActiveGoalWithJourney } from '$lib/server/individualContext';
+import { createOptOutToken } from '$lib/server/reviewerOptOut';
 
 export type FeedbackNotice = 'invite' | 'reminder';
 
@@ -24,6 +25,17 @@ export async function createFeedbackToken(
 		where: { id: reviewerId, individualId: dbUser.id }
 	});
 	if (!reviewer) return { ok: false, status: 404, error: 'Reviewer not found.' };
+
+	if (reviewer.removedAt) {
+		return { ok: false, status: 400, error: `${reviewer.name} has been removed.` };
+	}
+	if (reviewer.optedOutAt) {
+		return {
+			ok: false,
+			status: 400,
+			error: `${reviewer.name} has opted out of feedback requests.`
+		};
+	}
 
 	const context = await getActiveGoalWithJourney(dbUser.id);
 	if (!context) return { ok: false, status: 400, error: 'No active goal available.' };
@@ -96,17 +108,30 @@ export async function createFeedbackToken(
 	});
 
 	const feedbackLink = `${origin}/stakeholder/feedback/${tokenValue}`;
+
+	// Mint a long-lived opt-out token so every feedback email has a working
+	// "Stop receiving these requests" link. Failure is non-critical.
+	let optOutLink: string | undefined;
+	try {
+		const optOutRaw = await createOptOutToken(reviewer.id);
+		optOutLink = `${origin}/stakeholder/opt-out/${optOutRaw}`;
+	} catch (err) {
+		console.warn('[feedback:opt-out] Failed to create opt-out token', err);
+	}
+
 	const emailTemplate =
 		notice === 'reminder'
 			? emailTemplates.reminderReviewerFeedback({
 					individualName: dbUser.name || undefined,
-					feedbackLink
+					feedbackLink,
+					optOutLink
 				})
 			: emailTemplates.feedbackInvite({
 					individualName: dbUser.name || undefined,
 					reviewerName: reviewer.name || undefined,
 					goalTitle: context.goal.title || undefined,
-					feedbackLink
+					feedbackLink,
+					optOutLink
 				});
 	const smsBody =
 		notice === 'reminder'
