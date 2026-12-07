@@ -26,7 +26,7 @@ export const load: PageServerLoad = async (event) => {
 	const { goal, journey, currentWeek } = await event.parent();
 
 	const reviewerRows = await prisma.reviewer.findMany({
-		where: { goalId: goal.id },
+		where: { goalId: goal.id, removedAt: null },
 		orderBy: { createdAt: 'asc' },
 		include: {
 			feedback: {
@@ -62,6 +62,7 @@ export const load: PageServerLoad = async (event) => {
 			isDueThisWeek: isReviewerDue(reviewer.cadence, currentWeek),
 			hasPendingInvite: !!pendingToken,
 			pendingFeedbackExpiresAt: pendingToken?.expiresAt?.toISOString() ?? null,
+			optedOut: !!reviewer.optedOutAt,
 			lastFeedback: latestFeedback
 				? {
 						submittedAt: latestFeedback.submittedAt?.toISOString() ?? null,
@@ -273,5 +274,29 @@ export const actions: Actions = {
 		}
 
 		return { action: 'cadence', success: true };
+	},
+
+	removeReviewer: async (event) => {
+		const { dbUser } = requireRole(event, 'INDIVIDUAL');
+
+		const formData = await event.request.formData();
+		const reviewerId = formData.get('reviewerId');
+
+		if (typeof reviewerId !== 'string' || reviewerId.length === 0) {
+			return fail(400, { action: 'remove', error: 'Missing reviewer selection.' });
+		}
+
+		// Soft-remove: sets removedAt, hides from lists, stops all messaging.
+		// Past feedback is preserved for history/charts.
+		const updated = await prisma.reviewer.updateMany({
+			where: { id: reviewerId, individualId: dbUser.id, removedAt: null },
+			data: { removedAt: new Date() }
+		});
+
+		if (updated.count === 0) {
+			return fail(404, { action: 'remove', error: 'Reviewer not found or already removed.' });
+		}
+
+		return { action: 'remove', success: true };
 	}
 };

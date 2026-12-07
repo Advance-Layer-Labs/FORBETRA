@@ -8,10 +8,14 @@ export const sendReviewerImpactSummaries = async () => {
 	const thirtyDaysAgo = new Date();
 	thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-	// Find reviewers who gave feedback in the last 30 days
+	// Find reviewers who gave feedback in the last 30 days (skip opted-out/removed)
 	const recentFeedbacks = await prisma.feedback.findMany({
 		where: {
-			submittedAt: { gte: thirtyDaysAgo }
+			submittedAt: { gte: thirtyDaysAgo },
+			reviewer: {
+				optedOutAt: null,
+				removedAt: null
+			}
 		},
 		select: {
 			reviewerId: true,

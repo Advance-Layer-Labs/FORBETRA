@@ -7,6 +7,8 @@ export type EmailTemplateData = {
 	weekNumber?: number;
 	appUrl?: string;
 	currentStreak?: number;
+	/** One-click opt-out link for reviewer emails. When provided, shown in the email footer. */
+	optOutLink?: string;
 };
 
 export type MilestoneCelebrationData = {
@@ -145,11 +147,11 @@ export const emailTemplates = {
 					<p style="font-size: 16px;">You'll receive a feedback request when ${indName} sends one. Checking in does not send it automatically. If a request is still open, you may also get a reminder with a fresh link.</p>
 					<p style="font-size: 14px; color: #64748b; margin-top: 30px;">Thank you for supporting their growth!</p>
 				</div>
-			${emailFooter(null)}
+			${emailFooter(data.optOutLink ?? null)}
 			</body>
 			</html>
 		`,
-			text: `You've been invited to support ${data.individualName || 'someone'}'s growth journey\n\nHi ${data.reviewerName || 'there'},\n\n${data.individualName || 'Someone'} has invited you to be a feedback provider in their development journey.\n\nYour role is simple: when they ask for feedback, you'll receive a quick link. It takes less than 60 seconds.\n\nWhat to expect:\n- Brief feedback requests (2 quick questions)\n- No account creation required\n- Your feedback helps them track real progress\n\nYou'll receive a feedback request when they ask for one. Checking in does not send it automatically. If a request is still open, you may also get a reminder. Any earlier link still works.\n\nThank you for supporting their growth!${textFooter(null)}`
+			text: `You've been invited to support ${data.individualName || 'someone'}'s growth journey\n\nHi ${data.reviewerName || 'there'},\n\n${data.individualName || 'Someone'} has invited you to be a feedback provider in their development journey.\n\nYour role is simple: when they ask for feedback, you'll receive a quick link. It takes less than 60 seconds.\n\nWhat to expect:\n- Brief feedback requests (2 quick questions)\n- No account creation required\n- Your feedback helps them track real progress\n\nYou'll receive a feedback request when they ask for one. Checking in does not send it automatically. If a request is still open, you may also get a reminder. Any earlier link still works.\n\nThank you for supporting their growth!${textFooter(data.optOutLink ?? null)}`
 		};
 	},
 
@@ -182,11 +184,11 @@ export const emailTemplates = {
 					</div>
 					<p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 20px;">This link expires in 10 days</p>
 				</div>
-			${emailFooter(null)}
+			${emailFooter(data.optOutLink ?? null)}
 			</body>
 			</html>
 		`,
-			text: `60-Second Feedback: How's ${data.individualName || 'Your Participant'} Doing?\n\nHi ${data.reviewerName || 'there'},\n\n${data.individualName || 'Your participant'} asked for your feedback.\n\n${data.goalTitle ? `Goal: ${data.goalTitle}\n\n` : ''}This will take less than 60 seconds — just two quick questions about effort and progress.\n\nForbetra is a secure coaching platform. Your feedback is shared only with ${data.individualName || 'them'} and their coach — never sold or used for any other purpose.\n\nShare feedback: ${data.feedbackLink}\n\nThis link expires in 10 days${textFooter(null)}`
+			text: `60-Second Feedback: How's ${data.individualName || 'Your Participant'} Doing?\n\nHi ${data.reviewerName || 'there'},\n\n${data.individualName || 'Your participant'} asked for your feedback.\n\n${data.goalTitle ? `Goal: ${data.goalTitle}\n\n` : ''}This will take less than 60 seconds — just two quick questions about effort and progress.\n\nForbetra is a secure coaching platform. Your feedback is shared only with ${data.individualName || 'them'} and their coach — never sold or used for any other purpose.\n\nShare feedback: ${data.feedbackLink}\n\nThis link expires in 10 days${textFooter(data.optOutLink ?? null)}`
 		};
 	},
 
@@ -352,11 +354,11 @@ export const emailTemplates = {
 					</div>
 					<p style="font-size: 12px; color: #94a3b8; text-align: center; margin: 8px 0 0 0;">Takes ~30 seconds</p>
 				</div>
-			${emailFooter(null)}
+			${emailFooter(data.optOutLink ?? null)}
 			</body>
 			</html>
 		`,
-			text: `Quick feedback for ${data.individualName || 'your participant'}\n\n${data.individualName || 'Your participant'} would value your perspective this week. Any earlier link still works.\n\nRate now: ${data.feedbackLink}\n\nTakes ~30 seconds${textFooter(null)}`
+			text: `Quick feedback for ${data.individualName || 'your participant'}\n\n${data.individualName || 'Your participant'} would value your perspective this week. Any earlier link still works.\n\nRate now: ${data.feedbackLink}\n\nTakes ~30 seconds${textFooter(data.optOutLink ?? null)}`
 		};
 	},
 
@@ -386,11 +388,11 @@ export const emailTemplates = {
 					</div>
 					<p style="font-size: 14px; color: #64748b;">You'll receive the next feedback request when ${indName} asks for it.</p>
 				</div>
-			${emailFooter(null)}
+			${emailFooter(data.optOutLink ?? null)}
 			</body>
 			</html>
 		`,
-			text: `Your feedback is now shaping ${data.individualName || 'your participant'}'s insights\n\nHi ${data.reviewerName || 'there'},\n\nYour Week ${data.weekNumber ?? ''} feedback for ${data.individualName || 'your participant'} has been recorded.\n\nYour perspective matters — it helps reveal blind spots and validate progress that might otherwise go unnoticed.\n\nYou'll receive the next feedback request when ${data.individualName || 'they'} ask for it.${textFooter(null)}`
+			text: `Your feedback is now shaping ${data.individualName || 'your participant'}'s insights\n\nHi ${data.reviewerName || 'there'},\n\nYour Week ${data.weekNumber ?? ''} feedback for ${data.individualName || 'your participant'} has been recorded.\n\nYour perspective matters — it helps reveal blind spots and validate progress that might otherwise go unnoticed.\n\nYou'll receive the next feedback request when ${data.individualName || 'they'} ask for it.${textFooter(data.optOutLink ?? null)}`
 		};
 	},
 
@@ -401,6 +403,7 @@ export const emailTemplates = {
 		totalFeedbacks: number;
 		effortTrend: 'up' | 'down' | 'stable';
 		performanceTrend: 'up' | 'down' | 'stable';
+		optOutLink?: string;
 	}) => {
 		const trendIcon = (trend: string) => (trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→');
 		const trendLabel = (trend: string) =>
@@ -450,11 +453,11 @@ export const emailTemplates = {
 							<p style="font-size: 14px; color: #0d9488; font-weight: 600; margin: 0;">Keep the momentum going — when ${indName}'s next feedback request arrives, your response makes a real difference.</p>
 						</div>
 					</div>
-				${emailFooter(null)}
+				${emailFooter(data.optOutLink ?? null)}
 				</body>
 				</html>
 			`,
-			text: `Your impact on ${data.individualName || 'your participant'}'s growth — monthly summary\n\nHi ${data.reviewerName || 'there'},\n\nHere's a snapshot of your contribution to ${data.individualName || 'your participant'}'s development this month.\n\nWeeks contributed: ${data.weeksContributed}\nTotal feedbacks: ${data.totalFeedbacks}\n\nTrends (based on your ratings):\n${trendIcon(data.effortTrend)} Effort: ${trendLabel(data.effortTrend)}\n${trendIcon(data.performanceTrend)} Performance: ${trendLabel(data.performanceTrend)}\n\nYour continued feedback helps ${data.individualName || 'them'} stay accountable and see the full picture of their growth. Thank you!${textFooter(null)}`
+			text: `Your impact on ${data.individualName || 'your participant'}'s growth — monthly summary\n\nHi ${data.reviewerName || 'there'},\n\nHere's a snapshot of your contribution to ${data.individualName || 'your participant'}'s development this month.\n\nWeeks contributed: ${data.weeksContributed}\nTotal feedbacks: ${data.totalFeedbacks}\n\nTrends (based on your ratings):\n${trendIcon(data.effortTrend)} Effort: ${trendLabel(data.effortTrend)}\n${trendIcon(data.performanceTrend)} Performance: ${trendLabel(data.performanceTrend)}\n\nYour continued feedback helps ${data.individualName || 'them'} stay accountable and see the full picture of their growth. Thank you!${textFooter(data.optOutLink ?? null)}`
 		};
 	},
 
