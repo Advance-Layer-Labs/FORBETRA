@@ -23,7 +23,10 @@ export async function upsertReviewer(input: {
 			phone: input.phone ?? undefined,
 			relationship: input.relationship ?? undefined,
 			cadence: input.cadence,
-			attribution: input.attribution
+			attribution: input.attribution,
+			// Re-adding a removed reviewer restores them. An opt-out is the reviewer's
+			// own choice, so optedOutAt is left as it is.
+			removedAt: null
 		},
 		create: {
 			individualId: input.individualId,

@@ -319,38 +319,44 @@
 
 							<!-- Actions -->
 							<div class="flex items-center gap-2 pt-1">
-								{#if reviewer.hasPendingInvite}
-									<p class="text-xs text-text-muted">A feedback link was emailed.</p>
-									<form method="post" action="?/reissueFeedback" use:enhance>
+								{#if reviewer.optedOut}
+									<p class="text-xs text-text-muted">
+										{reviewer.name} stopped receiving requests.
+									</p>
+								{:else}
+									{#if reviewer.hasPendingInvite}
+										<p class="text-xs text-text-muted">A feedback link was emailed.</p>
+										<form method="post" action="?/reissueFeedback" use:enhance>
+											<input type="hidden" name="reviewerId" value={reviewer.id} />
+											<button
+												type="submit"
+												class="rounded-lg border border-border-default px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-accent hover:text-accent"
+											>
+												Send a new link
+											</button>
+										</form>
+									{/if}
+									<form
+										method="post"
+										action="?/generateFeedback"
+										use:enhance={() => {
+											requestingFeedbackId = reviewer.id;
+											return async ({ update }) => {
+												requestingFeedbackId = null;
+												await update();
+											};
+										}}
+									>
 										<input type="hidden" name="reviewerId" value={reviewer.id} />
 										<button
 											type="submit"
-											class="rounded-lg border border-border-default px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-accent hover:text-accent"
+											disabled={requestingFeedbackId === reviewer.id}
+											class="rounded-lg border border-accent bg-accent-muted px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white disabled:opacity-50"
 										>
-											Send a new link
+											{requestingFeedbackId === reviewer.id ? 'Sending...' : 'Request Feedback'}
 										</button>
 									</form>
 								{/if}
-								<form
-									method="post"
-									action="?/generateFeedback"
-									use:enhance={() => {
-										requestingFeedbackId = reviewer.id;
-										return async ({ update }) => {
-											requestingFeedbackId = null;
-											await update();
-										};
-									}}
-								>
-									<input type="hidden" name="reviewerId" value={reviewer.id} />
-									<button
-										type="submit"
-										disabled={requestingFeedbackId === reviewer.id}
-										class="rounded-lg border border-accent bg-accent-muted px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white disabled:opacity-50"
-									>
-										{requestingFeedbackId === reviewer.id ? 'Sending...' : 'Request Feedback'}
-									</button>
-								</form>
 							</div>
 						</div>
 					{/if}

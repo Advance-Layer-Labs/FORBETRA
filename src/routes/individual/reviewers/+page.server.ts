@@ -200,9 +200,9 @@ export const actions: Actions = {
 
 		const existing = await prisma.reviewer.findUnique({
 			where: { individualId_email: { individualId: dbUser.id, email } },
-			select: { goalId: true }
+			select: { goalId: true, removedAt: true }
 		});
-		if (existing && existing.goalId === goal.id) {
+		if (existing && existing.goalId === goal.id && !existing.removedAt) {
 			return fail(400, {
 				action: 'reviewer',
 				error: 'You already have a reviewer with that email.',

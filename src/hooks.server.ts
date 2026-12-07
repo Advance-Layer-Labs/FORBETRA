@@ -75,15 +75,6 @@ const linkPendingCoachInvites = async (user: {
 	if (pendingInvites.length === 0) return;
 
 	await prisma.$transaction(async (tx) => {
-		// Ensure the user has the INDIVIDUAL role (a brand-new account has it by
-		// default, but be explicit so the role chooser is never shown to invitees).
-		if (user.role !== 'INDIVIDUAL') {
-			await tx.user.update({
-				where: { id: user.id },
-				data: { role: 'INDIVIDUAL' }
-			});
-		}
-
 		for (const invite of pendingInvites) {
 			await tx.coachInvite.update({
 				where: { id: invite.id },
