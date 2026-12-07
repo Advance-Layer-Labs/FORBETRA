@@ -419,9 +419,10 @@
 				/>
 				<figcaption>
 					The hub for a user mid-cycle. Inline check-in module: score effort + performance directly
-					here, no separate "click into check-in" flow. The sidebar shows Today / Progress /
-					Feedback as the three main views. Sample shown is for Alex Rivera, a seeded persona with
-					rich data.
+					here, no separate "click into check-in" flow. Desktop nav: Home / Progress / Scorecard /
+					History / Insights / Feedback. Mobile nav: Home / Progress (sub-tabs for Scorecard and
+					History appear when on those pages) / Insights / Feedback. Sample shown is for Alex
+					Rivera, a seeded persona with rich data.
 				</figcaption>
 			</figure>
 
@@ -632,6 +633,14 @@
 				inputs. They just review and confirm.
 			</p>
 
+			<div class="callout">
+				<strong>Invite URL:</strong> Coach invite links now land on <code>/invite/[token]</code> — a
+				public route with no auth guard — so invitees who are not yet signed in can reach the accept
+				page. Old <code>/coach/invite/[token]</code> links redirect there automatically. After
+				accepting, the user is assigned the INDIVIDUAL role and sent directly to onboarding,
+				skipping the role-chooser screen.
+			</div>
+
 			<figure>
 				<img src="screenshots/53-coach-invite-new.png" alt="Coach invite new client" />
 				<figcaption>
@@ -731,6 +740,21 @@
 
 			<div class="step">
 				<div class="step-num">3</div>
+				<h3>Opt out of future requests</h3>
+			</div>
+
+			<p>
+				Every reviewer email now contains an unsubscribe link at the bottom. One click lands on
+				<code>/stakeholder/opt-out/[token]</code> — no login required — and sets
+				<code>optedOutAt</code> on the Reviewer row. Twilio STOP texts do the same. Once opted out,
+				the reviewer is excluded from all send paths: initial requests, reminders, and monthly
+				impact summaries. The individual can also soft-remove a reviewer from their Reviewers page
+				("Remove reviewer"), which sets <code>removedAt</code> and has the same send exclusion
+				effect. Past feedback is preserved for charts and history either way.
+			</p>
+
+			<div class="step">
+				<div class="step-num">4</div>
 				<h3>Invalid / expired token — the new recovery flow</h3>
 			</div>
 
