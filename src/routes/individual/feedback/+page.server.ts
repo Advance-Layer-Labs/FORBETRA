@@ -9,6 +9,7 @@ import { trySendSms } from '$lib/notifications/sms';
 import { smsTemplates } from '$lib/notifications/smsTemplates';
 import { createFeedbackToken, reissueFeedbackToken } from '$lib/server/feedbackToken';
 import type { Actions, PageServerLoad } from './$types';
+import { buildOptOutLink } from '$lib/server/reviewerOptOut';
 import { upsertReviewer } from '$lib/server/domain';
 
 export const load: PageServerLoad = async (event) => {
@@ -247,7 +248,8 @@ export const actions: Actions = {
 				const template = emailTemplates.welcomeReviewer({
 					individualName: dbUser.name || undefined,
 					reviewerName: name || undefined,
-					appUrl: event.url.origin
+					appUrl: event.url.origin,
+					optOutLink: await buildOptOutLink(reviewer.id, event.url.origin)
 				});
 				await sendEmail({ to: email, ...template });
 			} catch (error) {

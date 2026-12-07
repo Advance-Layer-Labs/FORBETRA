@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { E2E_CRON_SECRET } from './e2e/support/cron';
 import { defineConfig, devices } from '@playwright/test';
 
 // Browser tests for the main user paths. See e2e/README.md.
@@ -33,6 +34,7 @@ export default defineConfig({
 				reuseExistingServer: !process.env.CI,
 				timeout: 180_000,
 				// Never send real email or SMS from a test run.
-				env: { EMAIL_MODE: 'mock', SMS_MODE: 'mock' }
+				// CRON_SECRET is a throwaway value so tests can trigger job routes.
+				env: { EMAIL_MODE: 'mock', SMS_MODE: 'mock', CRON_SECRET: E2E_CRON_SECRET }
 			}
 });

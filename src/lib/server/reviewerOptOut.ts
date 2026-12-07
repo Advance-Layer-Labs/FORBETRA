@@ -34,6 +34,43 @@ export async function createOptOutToken(reviewerId: string): Promise<string> {
 }
 
 /**
+ * Build a full opt-out URL for a reviewer email, or undefined if the token
+ * could not be created. Failure is non-critical: the email still goes out.
+ */
+export async function buildOptOutLink(
+	reviewerId: string,
+	origin: string
+): Promise<string | undefined> {
+	try {
+		const raw = await createOptOutToken(reviewerId);
+		return `${origin}/stakeholder/opt-out/${raw}`;
+	} catch (err) {
+		console.warn('[opt-out] Failed to create opt-out token', err);
+		return undefined;
+	}
+}
+
+/**
+ * Look up an opt-out token without changing anything. Used to render the
+ * confirm screen: a GET must not opt anyone out, because mail scanners
+ * (e.g. Outlook Safe Links) open every link in an email.
+ */
+export async function findOptOutReviewer(
+	rawToken: string
+): Promise<{ reviewerName: string | null; alreadyOptedOut: boolean } | null> {
+	const token = await prisma.token.findFirst({
+		where: {
+			tokenHash: hashToken(rawToken),
+			type: 'REVIEWER_OPT_OUT',
+			expiresAt: { gt: new Date() }
+		},
+		include: { reviewer: { select: { name: true, optedOutAt: true } } }
+	});
+	if (!token?.reviewer) return null;
+	return { reviewerName: token.reviewer.name, alreadyOptedOut: !!token.reviewer.optedOutAt };
+}
+
+/**
  * Process an opt-out token: validate it and set optedOutAt on the Reviewer.
  * Returns the reviewer's name on success, or null if the token is invalid/expired.
  */

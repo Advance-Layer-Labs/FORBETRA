@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import prisma from '$lib/server/prisma';
 import { requireRole } from '$lib/server/auth';
 import type { Actions, PageServerLoad } from './$types';
+import { buildOptOutLink } from '$lib/server/reviewerOptOut';
 import type { ReviewerCadence } from '@prisma/client';
 import { sendEmail } from '$lib/notifications/email';
 import { emailTemplates } from '$lib/notifications/emailTemplates';
@@ -226,7 +227,8 @@ export const actions: Actions = {
 			const template = emailTemplates.welcomeReviewer({
 				individualName: dbUser.name || undefined,
 				reviewerName: name || undefined,
-				appUrl: event.url.origin
+				appUrl: event.url.origin,
+				optOutLink: await buildOptOutLink(reviewer.id, event.url.origin)
 			});
 			await sendEmail({
 				to: email,

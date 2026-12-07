@@ -1,4 +1,7 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { PrismaClient } from '@prisma/client';
+import { E2E_CRON_SECRET } from './support/cron';
 import {
 	createTestUser,
 	deleteTestUser,
@@ -98,5 +101,96 @@ test('reviewer submits feedback from the link while signed out', async ({ browse
 		await expect(page.getByText(/Contribution #1/)).toBeVisible();
 	} finally {
 		await reviewer.close();
+	}
+});
+
+test('reviewer reminder: one reminder per request, original link retired', async ({ request }) => {
+	const prisma = new PrismaClient();
+	try {
+		const reviewer = await prisma.reviewer.findFirstOrThrow({
+			where: { email: `reviewer-${user.email}`.toLowerCase() },
+			include: { individual: { select: { journeys: { where: { status: 'ACTIVE' } } } } }
+		});
+		const journey = reviewer.individual.journeys[0];
+		const day = 24 * 60 * 60 * 1000;
+		// An unanswered request sent three days ago.
+		const original = await prisma.token.create({
+			data: {
+				type: 'FEEDBACK_INVITE',
+				tokenHash: createHash('sha256').update(randomBytes(32)).digest('hex'),
+				reviewerId: reviewer.id,
+				journeyId: journey.id,
+				weekNumber: 1,
+				expiresAt: new Date(Date.now() + 7 * day),
+				createdAt: new Date(Date.now() - 3 * day)
+			}
+		});
+
+		const runJob = () =>
+			request.get('/api/jobs/remind-feedback', {
+				headers: { authorization: `Bearer ${E2E_CRON_SECRET}` }
+			});
+		expect((await runJob()).status()).toBe(200);
+		expect((await runJob()).status()).toBe(200);
+
+		const retired = await prisma.token.findUniqueOrThrow({ where: { id: original.id } });
+		expect(retired.expiresAt.getTime()).toBeLessThan(Date.now());
+		const reminders = await prisma.token.findMany({
+			where: { reviewerId: reviewer.id, metadata: { path: ['isReminder'], equals: true } }
+		});
+		expect(reminders).toHaveLength(1);
+		expect(reminders[0].expiresAt.getTime()).toBeLessThanOrEqual(original.expiresAt.getTime());
+	} finally {
+		await prisma.$disconnect();
+	}
+});
+
+test('reviewer opts out: the link alone changes nothing, the button does', async ({
+	page,
+	browser
+}) => {
+	const prisma = new PrismaClient();
+	try {
+		const reviewer = await prisma.reviewer.findFirstOrThrow({
+			where: { email: `reviewer-${user.email}`.toLowerCase() }
+		});
+		const raw = randomBytes(32).toString('hex');
+		await prisma.token.create({
+			data: {
+				type: 'REVIEWER_OPT_OUT',
+				tokenHash: createHash('sha256').update(raw).digest('hex'),
+				reviewerId: reviewer.id,
+				expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+			}
+		});
+
+		const anon = await browser.newContext();
+		const reviewerPage = await anon.newPage();
+		try {
+			// Mail scanners open links; a GET must not opt anyone out.
+			await reviewerPage.goto(`/stakeholder/opt-out/${raw}`);
+			await reviewerPage.waitForLoadState('networkidle');
+			await expect(
+				reviewerPage.getByRole('heading', { name: 'Stop feedback requests?' })
+			).toBeVisible();
+			const before = await prisma.reviewer.findUniqueOrThrow({ where: { id: reviewer.id } });
+			expect(before.optedOutAt).toBeNull();
+
+			await reviewerPage.getByRole('button', { name: 'Stop feedback requests' }).click();
+			await expect(
+				reviewerPage.getByRole('heading', { name: "You won't get more requests" })
+			).toBeVisible();
+		} finally {
+			await anon.close();
+		}
+		const after = await prisma.reviewer.findUniqueOrThrow({ where: { id: reviewer.id } });
+		expect(after.optedOutAt).not.toBeNull();
+
+		// The individual sees it, and is not offered a request button.
+		await page.goto('/individual/feedback');
+		await expect(page.getByText(/Stopped receiving requests/)).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Request Feedback' })).toHaveCount(0);
+	} finally {
+		await prisma.$disconnect();
 	}
 });

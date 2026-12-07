@@ -217,7 +217,10 @@
 					>
 						<div class="min-w-0 flex-1">
 							<p class="font-medium text-text-primary">{reviewer.name}</p>
-							<p class="text-xs text-text-muted">{getRelativeDate(reviewer.lastFeedbackDate)}</p>
+							<p class="text-xs text-text-muted">
+								{getRelativeDate(reviewer.lastFeedbackDate)}{#if reviewer.optedOut}
+									· Stopped receiving requests{/if}
+							</p>
 						</div>
 						<!-- Scores + gap -->
 						<div class="flex items-center gap-3 text-center">

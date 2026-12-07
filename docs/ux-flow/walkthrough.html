@@ -744,13 +744,17 @@
 			</div>
 
 			<p>
-				Every reviewer email now contains an unsubscribe link at the bottom. One click lands on
-				<code>/stakeholder/opt-out/[token]</code> — no login required — and sets
-				<code>optedOutAt</code> on the Reviewer row. Twilio STOP texts do the same. Once opted out,
-				the reviewer is excluded from all send paths: initial requests, reminders, and monthly
-				impact summaries. The individual can also soft-remove a reviewer from their Reviewers page
-				("Remove reviewer"), which sets <code>removedAt</code> and has the same send exclusion
-				effect. Past feedback is preserved for charts and history either way.
+				Every reviewer email (welcome, request, reminder, thank-you, monthly summary) ends with a
+				"Stop receiving feedback requests" link. It opens
+				<code>/stakeholder/opt-out/[token]</code> (no login), which asks "Stop feedback requests?"
+				and sets <code>optedOutAt</code> on the Reviewer row only when the button is pressed.
+				Opening the link alone changes nothing, because corporate mail scanners open every link in
+				an email. Twilio STOP texts set the same field; START clears it. The individual sees
+				"Stopped receiving requests" on the reviewer's row in Feedback. Once opted out, the reviewer
+				is excluded from all send paths: initial requests, reminders, and monthly impact summaries.
+				The individual can also soft-remove a reviewer from their Reviewers page ("Remove
+				reviewer"), which sets <code>removedAt</code> and has the same send exclusion effect. Past
+				feedback is preserved for charts and history either way.
 			</p>
 
 			<div class="step">

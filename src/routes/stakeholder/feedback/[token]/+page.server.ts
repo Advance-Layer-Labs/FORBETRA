@@ -8,6 +8,7 @@ import { trySendSms } from '$lib/notifications/sms';
 import { smsTemplates } from '$lib/notifications/smsTemplates';
 import { rateLimit } from '$lib/server/rateLimit';
 import { hashToken } from '$lib/server/tokenHash';
+import { buildOptOutLink } from '$lib/server/reviewerOptOut';
 import {
 	average,
 	DuplicateFeedbackError,
@@ -331,7 +332,8 @@ export const actions: Actions = {
 				const template = emailTemplates.reviewerThankYou({
 					reviewerName: reviewer.name || undefined,
 					individualName: journey?.user.name || undefined,
-					weekNumber
+					weekNumber,
+					optOutLink: await buildOptOutLink(reviewerId, url.origin)
 				});
 				await sendEmail({
 					to: reviewer.email,

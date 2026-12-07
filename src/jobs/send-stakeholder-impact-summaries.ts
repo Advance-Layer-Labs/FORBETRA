@@ -3,6 +3,8 @@ import { sendEmail } from '$lib/notifications/email';
 import { emailTemplates } from '$lib/notifications/emailTemplates';
 import { trySendSms } from '$lib/notifications/sms';
 import { smsTemplates } from '$lib/notifications/smsTemplates';
+import { getAppUrl } from '$lib/server/appUrl';
+import { buildOptOutLink } from '$lib/server/reviewerOptOut';
 
 export const sendReviewerImpactSummaries = async () => {
 	const thirtyDaysAgo = new Date();
@@ -80,7 +82,8 @@ export const sendReviewerImpactSummaries = async () => {
 	}
 
 	let sent = 0;
-	for (const [, data] of grouped) {
+	const baseUrl = getAppUrl();
+	for (const [reviewerId, data] of grouped) {
 		const { feedbacks, reviewerName, reviewerEmail, reviewerPhone, individualName } = data;
 
 		// Compute stats
@@ -117,7 +120,8 @@ export const sendReviewerImpactSummaries = async () => {
 				weeksContributed,
 				totalFeedbacks,
 				effortTrend,
-				performanceTrend
+				performanceTrend,
+				optOutLink: await buildOptOutLink(reviewerId, baseUrl)
 			});
 			await sendEmail({
 				to: reviewerEmail,
