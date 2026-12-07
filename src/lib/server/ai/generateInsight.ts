@@ -488,10 +488,6 @@ async function buildWeeklySynthesisContext(
 					notes: true
 				}
 			},
-			coachNotes: {
-				where: { weekNumber },
-				select: { content: true }
-			},
 			user: { select: { timezone: true } }
 		}
 	});
@@ -543,8 +539,7 @@ async function buildWeeklySynthesisContext(
 			performance: f.performanceScore,
 			behavioralObservation: f.behavioralObservation,
 			suggestion: f.suggestion
-		})),
-		coachNotes: journey.coachNotes.map((n) => n.content)
+		}))
 	};
 
 	return buildWeeklySynthesisPrompt(context);
@@ -758,11 +753,6 @@ async function buildCycleReportContext(userId: string, journeyId: string): Promi
 					notes: true
 				}
 			},
-			coachNotes: {
-				orderBy: { createdAt: 'desc' },
-				take: 10,
-				select: { content: true }
-			},
 			user: { select: { timezone: true } }
 		}
 	});
@@ -914,8 +904,7 @@ async function buildCycleReportContext(userId: string, journeyId: string): Promi
 		stabilityScore,
 		trajectoryScore,
 		completionRate,
-		alignmentRatio,
-		coachNotes: journey.coachNotes.map((n) => n.content)
+		alignmentRatio
 	};
 
 	return buildCycleReportPrompt(context);

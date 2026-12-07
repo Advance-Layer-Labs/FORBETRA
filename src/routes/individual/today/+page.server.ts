@@ -254,28 +254,6 @@ export const load: PageServerLoad = async (event) => {
 		};
 	}
 
-	// Coach nudge (latest coach note for this individual)
-	let coachNudge: { text: string; coachName: string } | null = null;
-	if (coachClient?.coach?.name) {
-		try {
-			const recentNote = await prisma.coachNote.findFirst({
-				where: {
-					individualId: dbUser.id
-				},
-				orderBy: { createdAt: 'desc' },
-				select: { content: true }
-			});
-			if (recentNote?.content) {
-				coachNudge = {
-					text: recentNote.content,
-					coachName: coachClient.coach.name
-				};
-			}
-		} catch {
-			// Non-critical — skip on error
-		}
-	}
-
 	return {
 		isFirstVisit,
 		isOnboardingComplete,
@@ -337,7 +315,6 @@ export const load: PageServerLoad = async (event) => {
 		lastPerformanceScore,
 		hasNewFeedback,
 		newFeedbackRaterName,
-		coachNudge,
 		cycleSummary
 	};
 };

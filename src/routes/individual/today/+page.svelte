@@ -415,18 +415,6 @@
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/if}
-
-			<!-- Coach nudge -->
-			{#if data.coachNudge}
-				<div class="mt-8 border-l-2 border-accent/20 py-4 pr-4 pl-5">
-					<p class="text-sm leading-relaxed text-text-secondary italic">
-						"{data.coachNudge.text}"
-					</p>
-					<p class="mt-2 text-[11px] text-text-muted">
-						— Your coach, {data.coachNudge.coachName}
-					</p>
-				</div>
-			{/if}
 		</div>
 	{/if}
 </section>
