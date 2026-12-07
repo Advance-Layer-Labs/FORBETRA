@@ -7,10 +7,11 @@ npx playwright install chromium   # once
 npm run test:e2e                  # starts its own dev server on :5174
 ```
 
-| Spec                         | What it covers                                                                                                                 | Needs                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| `public.spec.ts`             | Signed-out redirect, privacy/terms, bad reviewer link, reviewer form preview (desktop and phone)                               | Clerk publishable key      |
-| `individual-journey.spec.ts` | New user signs in, picks Individual, names a goal, saves a baseline check-in, adds a reviewer; the reviewer submits signed out | Clerk test keys + database |
+| Spec                         | What it covers                                                                                                                                         | Needs                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| `public.spec.ts`             | Signed-out redirect, privacy/terms, bad reviewer link, reviewer form preview (desktop and phone)                                                       | Clerk publishable key      |
+| `individual-journey.spec.ts` | New user signs in, picks Individual, names a goal, saves a baseline check-in, adds a reviewer; the reviewer submits signed out                         | Clerk test keys + database |
+| `coach-journey.spec.ts`      | New user picks Coach, names the practice, invites a client; the client signs up with that email and shows as an active client. Fails on any page error | Clerk test keys + database |
 
 ## Safety
 
