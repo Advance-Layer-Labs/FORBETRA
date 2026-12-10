@@ -19,6 +19,7 @@ export function renderMarkdown(text: string): string {
 		.replace(/^## (.+)$/gm, '<h3 class="font-bold text-text-primary mt-4 mb-1">$1</h3>')
 		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 		.replace(/\*(.+?)\*/g, '<em>$1</em>')
+		.replace(/(^|[^\w])_(\S(?:.*?\S)?)_(?!\w)/g, '$1<em>$2</em>')
 		.replace(/^[-*]\s+(.+)$/gm, '<li class="ul-item">$1</li>')
 		.replace(
 			/((?:<li class="ul-item">.*<\/li>\n?)+)/g,
