@@ -212,7 +212,7 @@
 						</a>
 					{/if}
 					<a
-						href="/individual/checkin"
+						href="/individual/today?another=1"
 						class="rounded-full border border-border-strong px-6 py-3 text-sm font-semibold text-text-primary"
 					>
 						Add another check-in
