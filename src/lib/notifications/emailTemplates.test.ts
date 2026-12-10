@@ -38,8 +38,8 @@ describe('emailTemplates', () => {
 
 	it('reminderBase links to the check-in page without a type param', () => {
 		const result = emailTemplates.reminderBase({ weekNumber: 4, appUrl: 'https://app.test' });
-		expect(result.html).toContain('https://app.test/individual/checkin"');
-		expect(result.text).toContain('https://app.test/individual/checkin');
+		expect(result.html).toContain('https://app.test/individual/today"');
+		expect(result.text).toContain('https://app.test/individual/today');
 		expect(result.html).not.toContain('?type=');
 		expect(result.subject).not.toMatch(/Wednesday|Friday/);
 	});

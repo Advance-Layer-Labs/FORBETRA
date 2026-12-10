@@ -246,7 +246,7 @@ export const emailTemplates = {
 		const name = escapeHtml(data.individualName || 'there');
 		const objTitle = data.goalTitle ? escapeHtml(data.goalTitle) : '';
 		const weekLabel = data.weekNumber ? ` (Week ${data.weekNumber})` : '';
-		const checkInUrl = `${data.appUrl || baseUrl}/individual/checkin`;
+		const checkInUrl = `${data.appUrl || baseUrl}/individual/today`;
 		return {
 			subject: `Reminder: Time for your weekly check-in${weekLabel}`,
 			html: `
@@ -303,7 +303,7 @@ export const emailTemplates = {
 					<p style="font-size: 16px;">You have some overdue check-ins that need your attention.</p>
 					${objTitle ? `<p style="font-size: 14px; color: #64748b; background: #f1f5f9; padding: 12px; border-radius: 6px; margin: 20px 0;"><strong>Goal:</strong> ${objTitle}</p>` : ''}
 					<div style="text-align: center; margin: 30px 0;">
-						<a href="${data.appUrl || baseUrl}/individual/checkin" style="display: inline-block; background: #ef4444; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">View Dashboard</a>
+						<a href="${data.appUrl || baseUrl}/individual/today" style="display: inline-block; background: #ef4444; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">View Dashboard</a>
 					</div>
 					<p style="font-size: 14px; color: #64748b; margin-top: 30px;">Catching up helps maintain your progress tracking.</p>
 				</div>
@@ -311,7 +311,7 @@ export const emailTemplates = {
 			</body>
 			</html>
 		`,
-			text: `Reminder: You have overdue check-ins\n\nHi ${data.individualName || 'there'},\n\n${data.currentStreak && data.currentStreak >= 3 ? `You have a ${data.currentStreak} streak on the line — don't break it!\n\n` : ''}You have some overdue check-ins that need your attention.\n\n${data.goalTitle ? `Goal: ${data.goalTitle}\n\n` : ''}View dashboard: ${data.appUrl || baseUrl}/individual/checkin\n\nCatching up helps maintain your progress tracking.${textFooter()}`
+			text: `Reminder: You have overdue check-ins\n\nHi ${data.individualName || 'there'},\n\n${data.currentStreak && data.currentStreak >= 3 ? `You have a ${data.currentStreak} streak on the line — don't break it!\n\n` : ''}You have some overdue check-ins that need your attention.\n\n${data.goalTitle ? `Goal: ${data.goalTitle}\n\n` : ''}View dashboard: ${data.appUrl || baseUrl}/individual/today\n\nCatching up helps maintain your progress tracking.${textFooter()}`
 		};
 	},
 

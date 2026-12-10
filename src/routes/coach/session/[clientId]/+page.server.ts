@@ -81,23 +81,22 @@ export const load: PageServerLoad = async (event) => {
 		};
 	}
 
-	// Load ALL coach notes (not limited to 3)
-	const allCoachNotes = journey
-		? await prisma.coachNote.findMany({
-				where: {
-					coachId: dbUser.id,
-					individualId: clientId,
-					journeyId: journey.id
-				},
-				orderBy: { createdAt: 'desc' },
-				select: {
-					id: true,
-					content: true,
-					weekNumber: true,
-					createdAt: true
-				}
-			})
-		: [];
+	// Load ALL coach notes (not limited to 3). Notes written before the journey existed
+	// (client still "Setting up") are saved with journeyId null, so include those too.
+	const allCoachNotes = await prisma.coachNote.findMany({
+		where: {
+			coachId: dbUser.id,
+			individualId: clientId,
+			OR: [{ journeyId: null }, ...(journey ? [{ journeyId: journey.id }] : [])]
+		},
+		orderBy: { createdAt: 'desc' },
+		select: {
+			id: true,
+			content: true,
+			weekNumber: true,
+			createdAt: true
+		}
+	});
 
 	// Load all checkIns for the current journey
 	const allReflections = journey
