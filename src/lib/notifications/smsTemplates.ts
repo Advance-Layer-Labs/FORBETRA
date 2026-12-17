@@ -10,12 +10,12 @@ export const smsTemplates = {
 	},
 
 	reminderBase: (data: { weekNumber: number; appUrl?: string }) => {
-		const url = `${data.appUrl || baseUrl}/individual/checkin`;
+		const url = `${data.appUrl || baseUrl}/individual/today`;
 		return `Forbetra: Time for your weekly check-in (Week ${data.weekNumber}). ${url}\n\nReply STOP to opt out`;
 	},
 
 	reminderOverdue: (data: { appUrl?: string }) => {
-		return `Forbetra: You have overdue check-ins. Catch up now: ${data.appUrl || baseUrl}/individual/checkin\n\nReply STOP to opt out`;
+		return `Forbetra: You have overdue check-ins. Catch up now: ${data.appUrl || baseUrl}/individual/today\n\nReply STOP to opt out`;
 	},
 
 	welcomeReviewer: (data: { reviewerName?: string; individualName?: string; appUrl?: string }) => {

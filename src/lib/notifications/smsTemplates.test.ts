@@ -16,7 +16,7 @@ describe('smsTemplates', () => {
 	it('reminderBase includes the week and links to the check-in page', () => {
 		const result = smsTemplates.reminderBase({ weekNumber: 3, appUrl: 'https://app.test' });
 		expect(result).toContain('Week 3');
-		expect(result).toContain('https://app.test/individual/checkin');
+		expect(result).toContain('https://app.test/individual/today');
 		expect(result).not.toContain('?type=');
 	});
 

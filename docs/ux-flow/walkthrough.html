@@ -422,7 +422,10 @@
 					here, no separate "click into check-in" flow. Desktop nav: Home / Progress / Scorecard /
 					History / Insights / Feedback. Mobile nav: Home / Progress (sub-tabs for Scorecard and
 					History appear when on those pages) / Insights / Feedback. Sample shown is for Alex
-					Rivera, a seeded persona with rich data.
+					Rivera, a seeded persona with rich data. Once this week's check-in is in, "Add another
+					check-in" reopens the same inline module (<code>/individual/today?another=1</code>); the
+					hub's "Add another check-in" goes there too. The weekly insight below it renders as
+					formatted text (bold, bullets), on Today and on Insights.
 				</figcaption>
 			</figure>
 
@@ -619,7 +622,10 @@
 			<div class="callout">
 				<strong>Why "sort by alerts" is the right default:</strong> a coach with 10+ clients can't
 				check on each one weekly. The alert sort surfaces who needs attention first — stalled
-				check-ins, missed weeks, big perception gaps.
+				check-ins, missed weeks, big perception gaps. Only active journeys raise alerts; a completed
+				or paused journey shows none, and the week shown never runs past the journey's length. Notes
+				a coach writes while a client is still "Setting up" stay on the client's page once the
+				journey starts.
 			</div>
 
 			<div class="step">
@@ -847,7 +853,11 @@
 			</p>
 
 			<ul class="bare">
-				<li><code>remind-base</code> — Mon-Fri 9am. Weekly check-in reminders to individuals.</li>
+				<li>
+					<code>remind-base</code> — Mon-Fri 9am. Weekly check-in reminders to individuals. Reminder
+					emails and texts link to Today (<code>/individual/today</code>), not the older check-in
+					page.
+				</li>
 				<li>
 					<code>remind-prompts</code> — Mon-Fri 2pm. Overdue check-in nudges (potentially double-tap
 					with 9am — fatigue risk worth watching).

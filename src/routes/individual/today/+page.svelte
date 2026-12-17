@@ -1,8 +1,10 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { ArrowRight } from 'lucide-svelte';
 	import RatingBar from '$lib/components/RatingBar.svelte';
+	import { renderMarkdown } from '$lib/utils/markdown';
 
 	const { data, form }: { data: PageData; form: ActionData | null } = $props();
 
@@ -23,12 +25,22 @@
 		}
 	});
 
+	// `?another=1` reopens the form after this week's check-in is in (hub, reminders).
+	const wantsAnother = $derived(page.url.searchParams.get('another') === '1');
+
+	function startAnother() {
+		justSaved = false;
+		effortScore = null;
+		performanceScore = null;
+		notes = '';
+	}
+
 	// Determine screen state
 	const screenState = $derived.by(() => {
 		if (!data.isOnboardingComplete) return 'welcome' as const;
 		if (data.journey?.isCycleCompleted) return 'complete' as const;
 		if (justSaved) return 'caught-up' as const;
-		if (data.isCheckInDue) return 'check-in' as const;
+		if (data.isCheckInDue || wantsAnother) return 'check-in' as const;
 		return 'caught-up' as const;
 	});
 </script>
@@ -333,7 +345,8 @@
 					</p>
 					<!-- eslint-disable svelte/no-navigation-without-resolve -->
 					<a
-						href="/individual/checkin"
+						href="/individual/today?another=1"
+						onclick={startAnother}
 						class="mt-4 inline-block text-sm font-semibold text-accent hover:text-accent-hover"
 					>
 						Add another check-in
@@ -347,11 +360,10 @@
 					<p class="text-[11px] font-semibold tracking-[0.08em] text-text-tertiary uppercase">
 						Weekly insight
 					</p>
-					<p
-						class="mt-2 line-clamp-6 text-[13px] leading-relaxed whitespace-pre-wrap text-text-secondary"
-					>
-						{data.latestInsight.content}
-					</p>
+					<div class="mt-2 line-clamp-6 text-[13px] leading-relaxed text-text-secondary">
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -- renderMarkdown escapes and sanitizes -->
+						{@html renderMarkdown(data.latestInsight.content)}
+					</div>
 				</div>
 			{/if}
 

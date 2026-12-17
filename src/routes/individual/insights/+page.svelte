@@ -195,8 +195,9 @@
 			<p class="text-[11px] font-semibold tracking-[0.08em] text-text-tertiary uppercase">
 				Weekly insight
 			</p>
-			<div class="prose-sm mt-3 text-sm leading-relaxed whitespace-pre-wrap text-text-secondary">
-				{data.weeklyInsight.content}
+			<div class="prose-sm mt-3 text-sm leading-relaxed text-text-secondary">
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -- renderMarkdown escapes and sanitizes -->
+				{@html renderMarkdown(data.weeklyInsight.content)}
 			</div>
 		</div>
 	{/if}

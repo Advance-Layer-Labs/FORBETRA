@@ -165,9 +165,14 @@ export function buildClientSummary(
 		: 0;
 	const completion =
 		totalWeeks > 0 ? Math.min(100, Math.round((weeksElapsed / totalWeeks) * 100)) : 0;
-	const currentWeek = journey
+	// Capped at the journey length so a finished 12-week journey doesn't show "Week 14".
+	const rawCurrentWeek = journey
 		? currentWeekNumber(journey.startDate, new Date(), individual.timezone)
 		: null;
+	const currentWeek =
+		rawCurrentWeek !== null && totalWeeks > 0
+			? Math.min(rawCurrentWeek, totalWeeks)
+			: rawCurrentWeek;
 
 	const reflectionTrendMap = new Map<
 		number,
@@ -319,7 +324,8 @@ export function buildClientSummary(
 	// Calculate alerts
 	const alerts: Array<{ type: string; message: string; severity: 'low' | 'medium' | 'high' }> = [];
 
-	if (journey && currentWeek) {
+	// Only live journeys get alerts. A completed or paused journey has nothing overdue.
+	if (journey && currentWeek && journey.status === 'ACTIVE') {
 		const weeksWithCheckIn = new Set(journey.checkIns.map((r) => r.weekNumber));
 
 		if (!weeksWithCheckIn.has(currentWeek)) {
