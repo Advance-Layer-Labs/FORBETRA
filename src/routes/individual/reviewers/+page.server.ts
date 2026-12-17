@@ -8,7 +8,7 @@ import { sendEmail } from '$lib/notifications/email';
 import { emailTemplates } from '$lib/notifications/emailTemplates';
 import { trySendSms } from '$lib/notifications/sms';
 import { smsTemplates } from '$lib/notifications/smsTemplates';
-import { createFeedbackToken } from '$lib/server/feedbackToken';
+import { createFeedbackToken, reissueFeedbackToken } from '$lib/server/feedbackToken';
 import { isReviewerDue, upsertReviewer } from '$lib/server/domain';
 import { validatePhone, normalizePhone } from '$lib/utils/phone';
 import {
@@ -91,6 +91,33 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
+	// "Send a new link" when one is already live, e.g. after the reviewer asked for a
+	// fresh one from an expired link. The earlier link stops working.
+	reissueFeedback: async (event) => {
+		const { dbUser } = requireRole(event, 'INDIVIDUAL');
+
+		const formData = await event.request.formData();
+		const reviewerId = formData.get('reviewerId');
+
+		if (typeof reviewerId !== 'string' || reviewerId.length === 0) {
+			return fail(400, { action: 'feedback', error: 'Missing reviewer selection.' });
+		}
+
+		const result = await reissueFeedbackToken(dbUser, reviewerId, event.url.origin);
+
+		if (!result.ok) {
+			return fail(result.status as 400 | 404, { action: 'feedback', error: result.error });
+		}
+
+		return {
+			action: 'feedback',
+			success: true,
+			feedbackLink: result.feedbackLink,
+			expiresAt: result.expiresAt,
+			smsSent: result.smsSent
+		};
+	},
+
 	generateFeedback: async (event) => {
 		const { dbUser } = requireRole(event, 'INDIVIDUAL');
 
