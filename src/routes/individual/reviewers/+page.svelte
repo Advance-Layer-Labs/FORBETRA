@@ -171,7 +171,46 @@
 								</div>
 							{/if}
 
-							{#if phonelessReviewerId === reviewer.id}
+							{#if reviewer.optedOut}
+								<!-- Opted out: nothing to send. The note below explains. -->
+							{:else if reviewer.hasPendingInvite}
+								<!-- A link is already live: offer a fresh one instead of a refusal -->
+								<form
+									method="post"
+									action="?/reissueFeedback"
+									class="mt-3"
+									use:enhance={() => {
+										submittingReviewerId = reviewer.id;
+										return async ({ update }) => {
+											await update();
+											submittingReviewerId = null;
+										};
+									}}
+								>
+									<input type="hidden" name="reviewerId" value={reviewer.id} />
+									<p class="mb-2 text-xs text-text-tertiary">
+										Link sent{reviewer.pendingFeedbackExpiresAt
+											? `, open until ${formatDateTime(reviewer.pendingFeedbackExpiresAt)}`
+											: ''}. A new link replaces it.
+									</p>
+									<button
+										type="submit"
+										disabled={submittingReviewerId !== null}
+										class="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-xs font-semibold text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-muted hover:text-accent disabled:cursor-not-allowed disabled:opacity-60"
+									>
+										{#if submittingReviewerId === reviewer.id}
+											<span class="inline-flex items-center gap-2">
+												<span
+													class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-text-secondary border-t-transparent"
+												></span>
+												Sending...
+											</span>
+										{:else}
+											Send a new link
+										{/if}
+									</button>
+								</form>
+							{:else if phonelessReviewerId === reviewer.id}
 								<!-- Inline phone prompt for reviewers without a phone -->
 								<div class="mt-3 rounded-xl border border-border-default bg-surface-raised p-4">
 									<p class="mb-3 flex items-center gap-1.5 text-xs text-text-secondary">

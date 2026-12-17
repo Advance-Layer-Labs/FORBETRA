@@ -16,7 +16,8 @@ export async function createFeedbackToken(
 	dbUser: { id: string; name: string | null },
 	reviewerId: string,
 	origin: string,
-	notice: FeedbackNotice = 'invite'
+	notice: FeedbackNotice = 'invite',
+	{ replaceOpen = false }: { replaceOpen?: boolean } = {}
 ): Promise<
 	| { ok: true; feedbackLink: string; expiresAt: string; smsSent: boolean }
 	| { ok: false; status: number; error: string }
@@ -82,12 +83,26 @@ export async function createFeedbackToken(
 		}
 	});
 	// A reminder adds another live link. The earlier one stays valid.
-	if (openToken && notice !== 'reminder') {
+	if (openToken && notice !== 'reminder' && !replaceOpen) {
 		return {
 			ok: false,
 			status: 400,
 			error: `Feedback already requested from ${reviewer.name} this week.`
 		};
+	}
+
+	// Reissue: retire the reviewer's live links only now that a new one is allowed,
+	// so a refused reissue never leaves the reviewer with no working link.
+	if (replaceOpen) {
+		await prisma.token.updateMany({
+			where: {
+				type: 'FEEDBACK_INVITE',
+				reviewerId: reviewer.id,
+				usedAt: null,
+				expiresAt: { gt: new Date() }
+			},
+			data: { expiresAt: new Date(Date.now() - 1000) }
+		});
 	}
 
 	const tokenValue = randomBytes(32).toString('hex');
@@ -155,21 +170,12 @@ export async function createFeedbackToken(
 	return { ok: true, feedbackLink, expiresAt: expiresAt.toISOString(), smsSent };
 }
 
-/** Expire unused invite links, then email a new raw token. The raw value is never stored. */
+/** Retire the reviewer's live invite links and send a new one. The raw value is never stored. */
 export async function reissueFeedbackToken(
 	dbUser: { id: string; name: string | null },
 	reviewerId: string,
 	origin: string,
 	notice: FeedbackNotice = 'invite'
 ) {
-	await prisma.token.updateMany({
-		where: {
-			type: 'FEEDBACK_INVITE',
-			reviewerId,
-			usedAt: null,
-			expiresAt: { gt: new Date() }
-		},
-		data: { expiresAt: new Date(Date.now() - 1000) }
-	});
-	return createFeedbackToken(dbUser, reviewerId, origin, notice);
+	return createFeedbackToken(dbUser, reviewerId, origin, notice, { replaceOpen: true });
 }

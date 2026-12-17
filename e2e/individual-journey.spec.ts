@@ -82,6 +82,32 @@ test('individual adds a reviewer and gets a feedback link', async ({ page }) => 
 	expect(feedbackLink).toMatch(/\/stakeholder\/feedback\/[a-f0-9]{64}$/);
 });
 
+test('with a link already live, the reviewers page sends a new one and retires the old', async ({
+	page,
+	browser
+}) => {
+	expect(feedbackLink, 'previous step produced a link').not.toBe('');
+	await page.goto('/individual/reviewers');
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('button', { name: 'Generate Feedback Link' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Send a new link' }).click();
+	await expect(page.getByText('Feedback link generated!')).toBeVisible();
+
+	const newLink = (await page.locator('p.font-mono').first().textContent())?.trim() ?? '';
+	expect(newLink).toMatch(/\/stakeholder\/feedback\/[a-f0-9]{64}$/);
+	expect(newLink).not.toBe(feedbackLink);
+
+	const reviewer = await browser.newContext();
+	try {
+		const old = await reviewer.newPage();
+		await old.goto(new URL(feedbackLink).pathname);
+		await expect(old).toHaveURL(/\/stakeholder\/invalid/);
+	} finally {
+		await reviewer.close();
+	}
+	feedbackLink = newLink;
+});
+
 test('reviewer submits feedback from the link while signed out', async ({ browser }) => {
 	expect(feedbackLink, 'previous step produced a link').not.toBe('');
 	const reviewer = await browser.newContext(); // fresh browser, not signed in
